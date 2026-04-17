@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SciAgent — Multi-Agent Research Assistant</title>
+  <meta name="description" content="AI Multi-Agent System for automated dark matter physics paper analysis and research synthesis — powered by LangGraph and Google Gemini 2.5 Flash." />
+  <meta name="author" content="Physics AI Engineering Portfolio" />
+
+  <!-- Preconnect -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="/static/style.css" />
+
+  <!-- Marked.js -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- MathJax -->
+  <script>
+    MathJax = {
+      tex: { inlineMath: [['$','$'], ['\\(','\\)']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+
+<body>
+  <!-- No starfield — canvas kept hidden by CSS -->
+  <canvas id="starfield"></canvas>
+
+  <div id="app">
+
+    <!-- ═══════════════ LEFT PANEL ═══════════════ -->
+    <aside id="left-panel">
+
+      <!-- Header -->
+      <header class="panel-header">
+        <div class="logo">
+          <div class="logo-atom">⚛</div>
+          <div class="logo-text">
+            <h1>SciAgent</h1>
+            <span class="logo-sub">Multi-Agent Research Assistant</span>
+          </div>
+        </div>
+        <div class="sys-badge" id="sys-badge">
+          <span class="sys-dot"></span>
+          <span id="sys-label">Ready</span>
+        </div>
+      </header>
+
+      <!-- Scrollable body -->
+      <div class="panel-body">
+
+        <!-- Research Query Form -->
+        <div>
+          <div class="section-label">Research Query</div>
+          <div class="card form-card">
+
+            <div class="field-group">
+              <label for="query-input">arXiv Search Query</label>
+              <input
+                id="query-input"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="e.g., dark matter WIMP direct detection 2024"
+                value="dark matter WIMP direct detection experiments 2024"
+              />
+            </div>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label for="papers-count">Papers</label>
+                <select id="papers-count">
+                  <option value="2">2</option>
+                  <option value="3" selected>3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="topic-input">Topic Label</label>
+                <input id="topic-input" type="text" value="Dark Matter Research" />
+              </div>
+            </div>
+
+            <button id="analyze-btn" class="btn-primary" onclick="startAnalysis()">
+              <span class="btn-idle">
+                <span>Run Analysis</span>
+              </span>
+              <span class="btn-running" style="display:none">
+                <span class="mini-spinner"></span><span>Running Pipeline…</span>
+              </span>
+            </button>
+
+            <!-- Sample queries -->
+            <div class="sample-chips">
+              <span class="chip-label">Try:</span>
+              <button class="chip" onclick="setQuery('dark matter axion detection experiments')">Axion</button>
+              <button class="chip" onclick="setQuery('dark matter gravitational lensing cosmology')">Lensing</button>
+              <button class="chip" onclick="setQuery('dark matter LHC collider signatures 2024')">LHC</button>
+              <button class="chip" onclick="setQuery('sterile neutrino dark matter X-ray')">Sterile ν</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agent Pipeline -->
+        <div>
+          <div class="section-label">Agent Pipeline</div>
+          <div class="card pipeline-card">
+
+            <div class="pipeline">
+              <!-- Fetcher -->
+              <div class="agent-node" id="node-fetcher">
+                <div class="node-head">
+                  <div class="node-icon">🔍</div>
+                  <div class="node-meta">
+                    <div class="node-name">Fetcher Agent</div>
+                    <div class="node-desc">Searches arXiv database</div>
+                  </div>
+                  <div class="node-badge idle" id="badge-fetcher">Idle</div>
+                </div>
+                <div class="node-bar"><div class="node-fill" id="fill-fetcher"></div></div>
+                <div class="node-out" id="out-fetcher"></div>
+              </div>
+
+              <div class="pipe-arrow">↓</div>
+
+              <!-- Analyzer -->
+              <div class="agent-node" id="node-analyzer">
+                <div class="node-head">
+                  <div class="node-icon">🔬</div>
+                  <div class="node-meta">
+                    <div class="node-name">Analyzer Agent</div>
+                    <div class="node-desc">Deep analysis via Gemini LLM</div>
+                  </div>
+                  <div class="node-badge idle" id="badge-analyzer">Idle</div>
+                </div>
+                <div class="node-bar"><div class="node-fill" id="fill-analyzer"></div></div>
+                <div class="node-out" id="out-analyzer"></div>
+              </div>
+
+              <div class="pipe-arrow">↓</div>
+
+              <!-- Writer -->
+              <div class="agent-node" id="node-writer">
+                <div class="node-head">
+                  <div class="node-icon">✍️</div>
+                  <div class="node-meta">
+                    <div class="node-name">Writer Agent</div>
+                    <div class="node-desc">Synthesis &amp; report generation</div>
+                  </div>
+                  <div class="node-badge idle" id="badge-writer">Idle</div>
+                </div>
+                <div class="node-bar"><div class="node-fill" id="fill-writer"></div></div>
+                <div class="node-out" id="out-writer"></div>
+              </div>
+
+              <div class="pipe-arrow">↓</div>
+
+              <!-- Critic -->
+              <div class="agent-node" id="node-critic">
+                <div class="node-head">
+                  <div class="node-icon">🧐</div>
+                  <div class="node-meta">
+                    <div class="node-name">Critic Agent</div>
+                    <div class="node-desc">Peer review &amp; quality scoring</div>
+                  </div>
+                  <div class="node-badge idle" id="badge-critic">Idle</div>
+                </div>
+                <div class="node-bar"><div class="node-fill" id="fill-critic"></div></div>
+                <div class="node-out" id="out-critic"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Papers Found -->
+        <div id="papers-section" style="display:none">
+          <div class="section-label">Papers Found</div>
+          <div class="card papers-card" id="papers-card">
+            <div id="papers-list"></div>
+          </div>
+        </div>
+
+      </div><!-- /panel-body -->
+    </aside>
+
+    <!-- ═══════════════ RIGHT PANEL ═══════════════ -->
+    <main id="right-panel">
+
+      <!-- Placeholder -->
+      <div id="rp-placeholder" class="rp-state">
+        <div class="ph-inner">
+          <div class="ph-glyph">🌌</div>
+          <h2>Awaiting Analysis</h2>
+          <p>
+            Configure your arXiv search query and click <strong>Run Analysis</strong> to activate the
+            multi-agent pipeline. The synthesized research report will appear here.
+          </p>
+          <div class="ph-pills">
+            <div class="ph-pill">🔍 arXiv Search</div>
+            <div class="ph-pill">→</div>
+            <div class="ph-pill">🔬 Gemini Analysis</div>
+            <div class="ph-pill">→</div>
+            <div class="ph-pill">✍️ Report Synthesis</div>
+            <div class="ph-pill">→</div>
+            <div class="ph-pill">🧐 Peer Review</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div id="rp-loading" class="rp-state" style="display:none">
+        <div class="loading-inner">
+          <div class="orbit-system">
+            <div class="orbit o1"></div>
+            <div class="orbit o2"></div>
+            <div class="orbit o3"></div>
+            <div class="nucleus">⚛</div>
+          </div>
+          <h3 id="loading-msg">Initializing pipeline…</h3>
+          <p id="loading-sub">Processing may take 1–3 minutes</p>
+          <div class="prog-track">
+            <div class="prog-fill" id="prog-fill" style="width:0%"></div>
+          </div>
+          <div id="log-feed" class="log-feed"></div>
+        </div>
+      </div>
+
+      <!-- Report -->
+      <div id="rp-report" class="rp-state" style="display:none">
+        <div class="report-bar">
+          <div class="report-bar-left">
+            <div class="score-badge" id="score-badge">
+              <span class="score-num" id="score-num">—</span>
+              <span class="score-lbl">&nbsp;/ 100</span>
+            </div>
+            <div class="report-id" id="report-id-label"></div>
+          </div>
+          <div class="report-bar-right">
+            <button class="btn-tool" id="btn-copy"     onclick="copyReport()">Copy Markdown</button>
+            <button class="btn-tool" id="btn-download" onclick="downloadReport()">Download .md</button>
+            <button class="btn-tool" id="btn-reset"    onclick="resetUI()">New Query</button>
+          </div>
+        </div>
+        <div id="report-body" class="report-body"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toasts"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
