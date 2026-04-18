@@ -255,8 +255,8 @@ This project demonstrates professional competency across multiple disciplines:
 
 **[M Feby Khoiru Sidqi]** — AI Engineer & Physics Researcher
 
-[![GitHub](https://img.shields.io/badge/GitHub-@yourusername-181717?style=flat-square&logo=github)](https://github.com/yourusername)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-yourprofile-0077B5?style=flat-square&logo=linkedin)](https://linkedin.com/in/yourprofile)
+[![GitHub](https://img.shields.io/badge/GitHub-@mfebykhoirusidqi-181717?style=flat-square&logo=github)](https://github.com/yourusername)
+(https://linkedin.com/in/m-feby-khoiru-sidqi)
 
 ---
 
